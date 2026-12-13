@@ -159,7 +159,6 @@ button:disabled{opacity:.6; cursor:wait}
     <p>We have received your details. Thank you for joining Yuva Sangathan.</p>
     <div class="rcpt">
       <div><span>Name (નામ)</span><b id="r-name"></b></div>
-      <div><span>Date &amp; Time (તારીખ અને સમય)</span><b id="r-time"></b></div>
     </div>
     <button type="button" class="again" id="again">New registration (નવી નોંધણી)</button>
   </div>
@@ -282,8 +281,6 @@ $('f').addEventListener('submit', async ev => {
     if (!j.ok) throw new Error(j.error || 'Kai bhool thai');
     $('f').style.display = 'none';
     $('r-name').textContent = payload.name;
-    const t = new Date(), z = x => String(x).padStart(2,'0');
-    $('r-time').textContent = z(t.getDate())+'/'+z(t.getMonth()+1)+'/'+t.getFullYear()+' '+z(t.getHours())+':'+z(t.getMinutes());
     $('done').classList.add('show');
     window.scrollTo({top:0, behavior:'smooth'});
   }catch(err){
