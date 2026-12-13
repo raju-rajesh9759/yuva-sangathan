@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yuva Sangathan Registration</title>
+<title>યુવા સંગઠન રજીસ્ટ્રેશન્સ</title>
 <style>
 :root{
   --ink:#1f2a37; --muted:#5b6675; --paper:#fbf7f0; --card:#ffffff;
@@ -21,7 +21,7 @@ header{border-left:6px solid var(--saffron); padding-left:14px; margin-bottom:22
 h1{margin:0; font-size:1.7rem; line-height:1.2}
 header p{margin:6px 0 0; color:var(--muted)}
 form{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px}
-.field{margin-bottom:18px}
+.field{margin-bottom:14px}
 label{display:block; font-weight:600; margin-bottom:6px}
 input,textarea,select{
   width:100%; font:inherit; color:inherit; padding:11px 12px;
@@ -30,9 +30,13 @@ input,textarea,select{
 textarea{min-height:90px; resize:vertical}
 input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #f3c27a; border-color:var(--saffron)}
 .hint{font-size:.85rem; color:var(--muted); margin-top:4px}
-.msg{font-size:.9rem; margin-top:6px; min-height:1.2em}
+.msg{font-size:.9rem; margin-top:4px}
+.msg:empty{display:none}
 .msg.err{color:var(--err)} .msg.ok{color:var(--ok)}
 input.bad,textarea.bad,select.bad{border-color:var(--err)}
+.dobrow{display:flex; gap:8px; align-items:stretch}
+.calwrap{position:relative; flex:0 0 50px; border:1.5px solid var(--line); border-radius:8px; background:#fff; display:grid; place-items:center; font-size:1.2rem}
+.calwrap input{position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; padding:0; border:0}
 #more{display:none; border-top:1px dashed var(--line); padding-top:18px; margin-top:4px}
 #more.show{display:block; animation:open .35s ease}
 @keyframes open{from{opacity:0; transform:translateY(-6px)}to{opacity:1; transform:none}}
@@ -51,7 +55,7 @@ button:disabled{opacity:.6; cursor:wait}
 <body>
 <main>
   <header>
-    <h1>યુવા સંગઠન નોંધણી</h1>
+    <h1>યુવા સંગઠન રજીસ્ટ્રેશન્સ</h1>
     <p>Yuva Sangathan registration. 20 થી 45 વર્ષની ઉંમર માટે.</p>
   </header>
 
@@ -65,13 +69,17 @@ button:disabled{opacity:.6; cursor:wait}
 
     <div class="field">
       <label for="dob">Date of Birth (જન્મ તારીખ)</label>
-      <input id="dob" type="date">
+      <div class="dobrow">
+        <input id="dob" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" autocomplete="off">
+        <div class="calwrap" title="Calendar"><span aria-hidden="true">&#128197;</span><input id="dobPick" type="date" aria-label="Calendar mathi tarikh pasand karo"></div>
+      </div>
+      <div class="hint">તારીખ DD/MM/YYYY રીતે લખો (જેમ કે 25/08/1998) અથવા કેલેન્ડર પરથી પસંદ કરો.</div>
       <div class="msg" id="e-dob"></div>
     </div>
 
     <div id="more">
       <div class="field">
-        <label for="mobile">Mobile Number</label>
+        <label for="mobile">Mobile Number (મોબાઈલ નંબર)</label>
         <input id="mobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 અંકનો નંબર">
         <div class="msg err" id="e-mobile"></div>
       </div>
@@ -81,7 +89,12 @@ button:disabled{opacity:.6; cursor:wait}
         <div class="msg err" id="e-village"></div>
       </div>
       <div class="field">
-        <label for="email">Email Address</label>
+        <label for="address">Address (સરનામું)</label>
+        <textarea id="address" autocomplete="street-address" placeholder="ઘર નંબર, વિસ્તાર, શહેર, પિન કોડ"></textarea>
+        <div class="msg err" id="e-address"></div>
+      </div>
+      <div class="field">
+        <label for="email">Email Address (ઈમેલ એડ્રેસ)</label>
         <input id="email" type="email" autocomplete="email" placeholder="name@example.com">
         <div class="msg err" id="e-email"></div>
       </div>
@@ -100,12 +113,7 @@ button:disabled{opacity:.6; cursor:wait}
         <textarea id="jobDesc" placeholder="કઈ જગ્યાએ / કયું કામ કરો છો તે લખો"></textarea>
         <div class="msg err" id="e-jobDesc"></div>
       </div>
-      <div class="field">
-        <label for="address">Address (સરનામું)</label>
-        <textarea id="address" autocomplete="street-address" placeholder="ઘર નંબર, વિસ્તાર, શહેર, પિન કોડ"></textarea>
-        <div class="msg err" id="e-address"></div>
-      </div>
-      <button type="submit" id="btn">Register</button>
+      <button type="submit" id="btn">Register (નોંધણી કરો)</button>
       <div class="msg err" id="e-form"></div>
     </div>
   </form>
@@ -124,31 +132,51 @@ const MIN_AGE = 20, MAX_AGE = 45;
 const $ = id => document.getElementById(id);
 const dobEl = $('dob'), more = $('more');
 
-function ageOf(str){
-  const [y,m,d] = str.split('-').map(Number);
+function parseDMY(str){
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(str);
+  if (!m) return null;
+  const d = +m[1], mo = +m[2], y = +m[3];
+  const dt = new Date(y, mo-1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo-1 || dt.getDate() !== d) return null;
+  return {d:d, m:mo, y:y};
+}
+function ageOf(p){
   const t = new Date();
-  let a = t.getFullYear() - y;
-  const md = (t.getMonth()+1) - m;
-  if (md < 0 || (md === 0 && t.getDate() < d)) a--;
+  let a = t.getFullYear() - p.y;
+  const md = (t.getMonth()+1) - p.m;
+  if (md < 0 || (md === 0 && t.getDate() < p.d)) a--;
   return a;
 }
 function iso(dt){
   return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
 }
-// Date picker ma farak ni range j select thay
+// Calendar picker ma farak ni range j select thay
+const pick = $('dobPick');
 (function(){
   const t = new Date();
-  dobEl.max = iso(new Date(t.getFullYear()-MIN_AGE, t.getMonth(), t.getDate()));
-  const min = new Date(t.getFullYear()-MAX_AGE-1, t.getMonth(), t.getDate()+1);
-  dobEl.min = iso(min);
+  pick.max = iso(new Date(t.getFullYear()-MIN_AGE, t.getMonth(), t.getDate()));
+  pick.min = iso(new Date(t.getFullYear()-MAX_AGE-1, t.getMonth(), t.getDate()+1));
 })();
+pick.addEventListener('click', () => { try{ pick.showPicker(); }catch(e){} });
+pick.addEventListener('change', () => {
+  if (!pick.value) return;
+  const p = pick.value.split('-');
+  dobEl.value = p[2] + '/' + p[1] + '/' + p[0];
+  checkDob();
+});
 
 function setMsg(id, text, cls){ const e=$(id); e.textContent=text||''; e.className='msg '+(cls||''); }
 
 function checkDob(){
   const v = dobEl.value;
-  if (!v || v.length < 10){ more.classList.remove('show'); setMsg('e-dob',''); return false; }
-  const a = ageOf(v);
+  if (v.length < 10){ more.classList.remove('show'); dobEl.classList.remove('bad'); setMsg('e-dob',''); return false; }
+  const p = parseDMY(v);
+  if (!p){
+    more.classList.remove('show'); dobEl.classList.add('bad');
+    setMsg('e-dob', 'સાચી તારીખ DD/MM/YYYY રીતે લખો.', 'err');
+    return false;
+  }
+  const a = ageOf(p);
   if (isNaN(a) || a < MIN_AGE || a > MAX_AGE){
     more.classList.remove('show');
     dobEl.classList.add('bad');
@@ -160,8 +188,13 @@ function checkDob(){
   more.classList.add('show');
   return true;
 }
-dobEl.addEventListener('input', checkDob);
-dobEl.addEventListener('change', checkDob);
+dobEl.addEventListener('input', () => {
+  let v = dobEl.value.replace(/\D/g,'').slice(0,8);
+  if (v.length > 4) v = v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);
+  else if (v.length > 2) v = v.slice(0,2)+'/'+v.slice(2);
+  dobEl.value = v;
+  checkDob();
+});
 
 $('mobile').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,''); });
 
@@ -171,10 +204,10 @@ function validate(){
     ['name',   v => v.trim().length >= 3, 'પૂરું નામ લખો.'],
     ['mobile', v => /^[6-9]\d{9}$/.test(v), '6-9 થી શરૂ થતો 10 અંકનો સાચો નંબર નાખો.'],
     ['village',v => v.trim().length >= 2, 'ગામનું નામ લખો.'],
+    ['address',v => v.trim().length >= 10, 'સરનામું વિગતવાર લખો (ઓછામાં ઓછા 10 અક્ષર).'],
     ['email',  v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), 'સાચું ઈમેલ એડ્રેસ નાખો.'],
     ['job',    v => v !== '', 'નોકરી કે વ્યવસાય પસંદ કરો.'],
-    ['jobDesc',v => v.trim().length >= 5, 'નોકરી / વ્યવસાયની વિગત લખો.'],
-    ['address',v => v.trim().length >= 10, 'સરનામું વિગતવાર લખો (ઓછામાં ઓછા 10 અક્ષર).']
+    ['jobDesc',v => v.trim().length >= 5, 'નોકરી / વ્યવસાયની વિગત લખો.']
   ];
   rules.forEach(([id, test, msg]) => {
     const el = $(id), good = test(el.value);
@@ -191,7 +224,7 @@ $('f').addEventListener('submit', async ev => {
   if (!checkDob() || !validate()) return;
   if (SCRIPT_URL.indexOf('PASTE_') === 0){ setMsg('e-form','SCRIPT_URL haji set nathi karyo.','err'); return; }
 
-  const btn = $('btn'); btn.disabled = true; btn.textContent = 'Saving...';
+  const btn = $('btn'); btn.disabled = true; btn.textContent = 'સેવ થઈ રહ્યું છે...';
   const payload = {
     name: $('name').value.trim(), dob: dobEl.value, mobile: $('mobile').value,
     email: $('email').value.trim(),
@@ -210,7 +243,7 @@ $('f').addEventListener('submit', async ev => {
     $('done').style.display = 'block';
   }catch(err){
     setMsg('e-form', 'સેવ થયું નથી: ' + err.message, 'err');
-    btn.disabled = false; btn.textContent = 'Register';
+    btn.disabled = false; btn.textContent = 'Register (નોંધણી કરો)';
   }
 });
 </script>
