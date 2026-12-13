@@ -56,7 +56,6 @@ button:disabled{opacity:.6; cursor:wait}
   </header>
 
   <form id="f" novalidate>
-    <div class="hp"><input type="text" id="hp_x" name="hp_x" tabindex="-1" autocomplete="off"></div>
 
     <div class="field">
       <label for="name">Full Name (પૂરું નામ)</label>
@@ -197,8 +196,7 @@ $('f').addEventListener('submit', async ev => {
     name: $('name').value.trim(), dob: dobEl.value, mobile: $('mobile').value,
     email: $('email').value.trim(),
     village: $('village').value.trim(), job: $('job').value, jobDesc: $('jobDesc').value.trim(),
-    address: $('address').value.trim(),
-    hp: $('hp_x').value
+    address: $('address').value.trim()
   };
   try{
     const r = await fetch(SCRIPT_URL, {
