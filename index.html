@@ -23,16 +23,16 @@ header p{margin:6px 0 0; color:var(--muted)}
 form{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px}
 .field{margin-bottom:18px}
 label{display:block; font-weight:600; margin-bottom:6px}
-input,textarea{
+input,textarea,select{
   width:100%; font:inherit; color:inherit; padding:11px 12px;
   border:1.5px solid var(--line); border-radius:8px; background:#fff;
 }
 textarea{min-height:90px; resize:vertical}
-input:focus,textarea:focus,button:focus-visible{outline:3px solid #f3c27a; border-color:var(--saffron)}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #f3c27a; border-color:var(--saffron)}
 .hint{font-size:.85rem; color:var(--muted); margin-top:4px}
 .msg{font-size:.9rem; margin-top:6px; min-height:1.2em}
 .msg.err{color:var(--err)} .msg.ok{color:var(--ok)}
-input.bad,textarea.bad{border-color:var(--err)}
+input.bad,textarea.bad,select.bad{border-color:var(--err)}
 #more{display:none; border-top:1px dashed var(--line); padding-top:18px; margin-top:4px}
 #more.show{display:block; animation:open .35s ease}
 @keyframes open{from{opacity:0; transform:translateY(-6px)}to{opacity:1; transform:none}}
@@ -80,6 +80,26 @@ button:disabled{opacity:.6; cursor:wait}
         <label for="email">Email Address</label>
         <input id="email" type="email" autocomplete="email" placeholder="name@example.com">
         <div class="msg err" id="e-email"></div>
+      </div>
+      <div class="field">
+        <label for="village">Village Name (ગામનું નામ)</label>
+        <input id="village" type="text" placeholder="તમારા ગામનું નામ">
+        <div class="msg err" id="e-village"></div>
+      </div>
+      <div class="field">
+        <label for="job">Job / Business (નોકરી / વ્યવસાય)</label>
+        <select id="job">
+          <option value="">પસંદ કરો</option>
+          <option value="Job">Job (નોકરી)</option>
+          <option value="Business">Business (વ્યવસાય)</option>
+          <option value="Other">Other (અન્ય)</option>
+        </select>
+        <div class="msg err" id="e-job"></div>
+      </div>
+      <div class="field">
+        <label for="jobDesc">Job / Business Description (વિગત)</label>
+        <textarea id="jobDesc" placeholder="કઈ જગ્યાએ / કયું કામ કરો છો તે લખો"></textarea>
+        <div class="msg err" id="e-jobDesc"></div>
       </div>
       <div class="field">
         <label for="address">Address (સરનામું)</label>
@@ -152,6 +172,9 @@ function validate(){
     ['name',   v => v.trim().length >= 3, 'પૂરું નામ લખો.'],
     ['mobile', v => /^[6-9]\d{9}$/.test(v), '6-9 થી શરૂ થતો 10 અંકનો સાચો નંબર નાખો.'],
     ['email',  v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), 'સાચું ઈમેલ એડ્રેસ નાખો.'],
+    ['village',v => v.trim().length >= 2, 'ગામનું નામ લખો.'],
+    ['job',    v => v !== '', 'નોકરી કે વ્યવસાય પસંદ કરો.'],
+    ['jobDesc',v => v.trim().length >= 5, 'નોકરી / વ્યવસાયની વિગત લખો.'],
     ['address',v => v.trim().length >= 10, 'સરનામું વિગતવાર લખો (ઓછામાં ઓછા 10 અક્ષર).']
   ];
   rules.forEach(([id, test, msg]) => {
@@ -172,7 +195,9 @@ $('f').addEventListener('submit', async ev => {
   const btn = $('btn'); btn.disabled = true; btn.textContent = 'Saving...';
   const payload = {
     name: $('name').value.trim(), dob: dobEl.value, mobile: $('mobile').value,
-    email: $('email').value.trim(), address: $('address').value.trim(),
+    email: $('email').value.trim(),
+    village: $('village').value.trim(), job: $('job').value, jobDesc: $('jobDesc').value.trim(),
+    address: $('address').value.trim(),
     website: $('website').value
   };
   try{
