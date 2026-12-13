@@ -56,7 +56,7 @@ button:disabled{opacity:.6; cursor:wait}
   </header>
 
   <form id="f" novalidate>
-    <div class="hp"><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+    <div class="hp"><input type="text" id="hp_x" name="hp_x" tabindex="-1" autocomplete="off"></div>
 
     <div class="field">
       <label for="name">Full Name (પૂરું નામ)</label>
@@ -77,14 +77,14 @@ button:disabled{opacity:.6; cursor:wait}
         <div class="msg err" id="e-mobile"></div>
       </div>
       <div class="field">
-        <label for="email">Email Address</label>
-        <input id="email" type="email" autocomplete="email" placeholder="name@example.com">
-        <div class="msg err" id="e-email"></div>
-      </div>
-      <div class="field">
         <label for="village">Village Name (ગામનું નામ)</label>
         <input id="village" type="text" placeholder="તમારા ગામનું નામ">
         <div class="msg err" id="e-village"></div>
+      </div>
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input id="email" type="email" autocomplete="email" placeholder="name@example.com">
+        <div class="msg err" id="e-email"></div>
       </div>
       <div class="field">
         <label for="job">Job / Business (નોકરી / વ્યવસાય)</label>
@@ -171,8 +171,8 @@ function validate(){
   const rules = [
     ['name',   v => v.trim().length >= 3, 'પૂરું નામ લખો.'],
     ['mobile', v => /^[6-9]\d{9}$/.test(v), '6-9 થી શરૂ થતો 10 અંકનો સાચો નંબર નાખો.'],
-    ['email',  v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), 'સાચું ઈમેલ એડ્રેસ નાખો.'],
     ['village',v => v.trim().length >= 2, 'ગામનું નામ લખો.'],
+    ['email',  v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), 'સાચું ઈમેલ એડ્રેસ નાખો.'],
     ['job',    v => v !== '', 'નોકરી કે વ્યવસાય પસંદ કરો.'],
     ['jobDesc',v => v.trim().length >= 5, 'નોકરી / વ્યવસાયની વિગત લખો.'],
     ['address',v => v.trim().length >= 10, 'સરનામું વિગતવાર લખો (ઓછામાં ઓછા 10 અક્ષર).']
@@ -198,7 +198,7 @@ $('f').addEventListener('submit', async ev => {
     email: $('email').value.trim(),
     village: $('village').value.trim(), job: $('job').value, jobDesc: $('jobDesc').value.trim(),
     address: $('address').value.trim(),
-    website: $('website').value
+    hp: $('hp_x').value
   };
   try{
     const r = await fetch(SCRIPT_URL, {
