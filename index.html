@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yuva Sangathan Registration</title>
+<style>
+:root{
+  --ink:#1f2a37; --muted:#5b6675; --paper:#fbf7f0; --card:#ffffff;
+  --line:#e3dccf; --brand:#1f5c4d; --brand-d:#154236; --saffron:#e08a1e;
+  --err:#b42318; --ok:#1a7f4b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; color:var(--ink); background:var(--paper);
+  font-family:"Noto Sans Gujarati","Segoe UI",system-ui,sans-serif; line-height:1.55;
+  display:flex; justify-content:center; padding:32px 16px;
+}
+main{width:100%; max-width:520px}
+header{border-left:6px solid var(--saffron); padding-left:14px; margin-bottom:22px}
+h1{margin:0; font-size:1.7rem; line-height:1.2}
+header p{margin:6px 0 0; color:var(--muted)}
+form{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px}
+.field{margin-bottom:18px}
+label{display:block; font-weight:600; margin-bottom:6px}
+input,textarea{
+  width:100%; font:inherit; color:inherit; padding:11px 12px;
+  border:1.5px solid var(--line); border-radius:8px; background:#fff;
+}
+textarea{min-height:90px; resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid #f3c27a; border-color:var(--saffron)}
+.hint{font-size:.85rem; color:var(--muted); margin-top:4px}
+.msg{font-size:.9rem; margin-top:6px; min-height:1.2em}
+.msg.err{color:var(--err)} .msg.ok{color:var(--ok)}
+input.bad,textarea.bad{border-color:var(--err)}
+#more{display:none; border-top:1px dashed var(--line); padding-top:18px; margin-top:4px}
+#more.show{display:block; animation:open .35s ease}
+@keyframes open{from{opacity:0; transform:translateY(-6px)}to{opacity:1; transform:none}}
+button{
+  width:100%; font:inherit; font-weight:700; padding:13px; border:0; border-radius:8px;
+  background:var(--brand); color:#fff; cursor:pointer;
+}
+button:hover{background:var(--brand-d)}
+button:disabled{opacity:.6; cursor:wait}
+.hp{position:absolute; left:-9999px; height:0; overflow:hidden}
+#done{display:none; text-align:center; padding:36px 24px; background:var(--card); border:1px solid var(--line); border-radius:14px}
+#done h2{margin:0 0 8px; color:var(--ok)}
+@media (prefers-reduced-motion:reduce){#more.show{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>યુવા સંગઠન નોંધણી</h1>
+    <p>Yuva Sangathan registration. 20 થી 45 વર્ષની ઉંમર માટે.</p>
+  </header>
+
+  <form id="f" novalidate>
+    <div class="hp"><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+
+    <div class="field">
+      <label for="name">Full Name (પૂરું નામ)</label>
+      <input id="name" type="text" autocomplete="name" placeholder="તમારું પૂરું નામ">
+      <div class="msg err" id="e-name"></div>
+    </div>
+
+    <div class="field">
+      <label for="dob">Date of Birth (જન્મ તારીખ)</label>
+      <input id="dob" type="date">
+      <div class="msg" id="e-dob"></div>
+    </div>
+
+    <div id="more">
+      <div class="field">
+        <label for="mobile">Mobile Number</label>
+        <input id="mobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 અંકનો નંબર">
+        <div class="msg err" id="e-mobile"></div>
+      </div>
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input id="email" type="email" autocomplete="email" placeholder="name@example.com">
+        <div class="msg err" id="e-email"></div>
+      </div>
+      <div class="field">
+        <label for="address">Address (સરનામું)</label>
+        <textarea id="address" autocomplete="street-address" placeholder="ઘર નંબર, વિસ્તાર, શહેર, પિન કોડ"></textarea>
+        <div class="msg err" id="e-address"></div>
+      </div>
+      <button type="submit" id="btn">Register</button>
+      <div class="msg err" id="e-form"></div>
+    </div>
+  </form>
+
+  <div id="done">
+    <h2>નોંધણી થઈ ગઈ</h2>
+    <p>તમારી વિગતો સફળતાપૂર્વક મળી ગઈ છે. આભાર!</p>
+  </div>
+</main>
+
+<script>
+// ====== SETTINGS ======
+const SCRIPT_URL = 'PASTE_YOUR_WEB_APP_URL_HERE'; // Apps Script "Web app" URL
+const MIN_AGE = 20, MAX_AGE = 45;
+
+const $ = id => document.getElementById(id);
+const dobEl = $('dob'), more = $('more');
+
+function ageOf(str){
+  const [y,m,d] = str.split('-').map(Number);
+  const t = new Date();
+  let a = t.getFullYear() - y;
+  const md = (t.getMonth()+1) - m;
+  if (md < 0 || (md === 0 && t.getDate() < d)) a--;
+  return a;
+}
+function iso(dt){
+  return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+}
+// Date picker ma farak ni range j select thay
+(function(){
+  const t = new Date();
+  dobEl.max = iso(new Date(t.getFullYear()-MIN_AGE, t.getMonth(), t.getDate()));
+  const min = new Date(t.getFullYear()-MAX_AGE-1, t.getMonth(), t.getDate()+1);
+  dobEl.min = iso(min);
+})();
+
+function setMsg(id, text, cls){ const e=$(id); e.textContent=text||''; e.className='msg '+(cls||''); }
+
+function checkDob(){
+  const v = dobEl.value;
+  if (!v || v.length < 10){ more.classList.remove('show'); setMsg('e-dob',''); return false; }
+  const a = ageOf(v);
+  if (isNaN(a) || a < MIN_AGE || a > MAX_AGE){
+    more.classList.remove('show');
+    dobEl.classList.add('bad');
+    setMsg('e-dob', 'ઉંમર ' + MIN_AGE + ' થી ' + MAX_AGE + ' વર્ષ વચ્ચે હોવી જોઈએ. તમારી ઉંમર ' + a + ' વર્ષ છે.', 'err');
+    return false;
+  }
+  dobEl.classList.remove('bad');
+  setMsg('e-dob', 'ઉંમર ' + a + ' વર્ષ. આગળ વિગતો ભરો.', 'ok');
+  more.classList.add('show');
+  return true;
+}
+dobEl.addEventListener('input', checkDob);
+dobEl.addEventListener('change', checkDob);
+
+$('mobile').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,''); });
+
+function validate(){
+  let ok = true;
+  const rules = [
+    ['name',   v => v.trim().length >= 3, 'પૂરું નામ લખો.'],
+    ['mobile', v => /^[6-9]\d{9}$/.test(v), '6-9 થી શરૂ થતો 10 અંકનો સાચો નંબર નાખો.'],
+    ['email',  v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), 'સાચું ઈમેલ એડ્રેસ નાખો.'],
+    ['address',v => v.trim().length >= 10, 'સરનામું વિગતવાર લખો (ઓછામાં ઓછા 10 અક્ષર).']
+  ];
+  rules.forEach(([id, test, msg]) => {
+    const el = $(id), good = test(el.value);
+    el.classList.toggle('bad', !good);
+    setMsg('e-'+id, good ? '' : msg, 'err');
+    if (!good) ok = false;
+  });
+  return ok;
+}
+
+$('f').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  setMsg('e-form','');
+  if (!checkDob() || !validate()) return;
+  if (SCRIPT_URL.indexOf('PASTE_') === 0){ setMsg('e-form','SCRIPT_URL haji set nathi karyo.','err'); return; }
+
+  const btn = $('btn'); btn.disabled = true; btn.textContent = 'Saving...';
+  const payload = {
+    name: $('name').value.trim(), dob: dobEl.value, mobile: $('mobile').value,
+    email: $('email').value.trim(), address: $('address').value.trim(),
+    website: $('website').value
+  };
+  try{
+    const r = await fetch(SCRIPT_URL, {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'}, // CORS preflight avoid karva
+      body: JSON.stringify(payload)
+    });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Kai bhool thai');
+    $('f').style.display = 'none';
+    $('done').style.display = 'block';
+  }catch(err){
+    setMsg('e-form', 'સેવ થયું નથી: ' + err.message, 'err');
+    btn.disabled = false; btn.textContent = 'Register';
+  }
+});
+</script>
+</body>
+</html>
